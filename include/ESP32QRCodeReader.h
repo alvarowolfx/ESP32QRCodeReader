@@ -51,6 +51,7 @@ public:
 
   // Setup camera
   QRCodeReaderSetupErr setup();
+  QRCodeReaderSetupErr setup(camera_config_t* customConfig);
 
   void begin();
   void beginOnCore(BaseType_t core);

@@ -27,13 +27,17 @@ ESP32QRCodeReader::~ESP32QRCodeReader()
 
 QRCodeReaderSetupErr ESP32QRCodeReader::setup()
 {
+  return setup(nullptr);
+}
+
+QRCodeReaderSetupErr ESP32QRCodeReader::setup(camera_config_t* customConfig)
+{
   if (!psramFound())
   {
     return SETUP_NO_PSRAM_ERROR;
   }
 
-  cameraConfig.ledc_channel = LEDC_CHANNEL_0;
-  cameraConfig.ledc_timer = LEDC_TIMER_0;
+  // Default values
   cameraConfig.pin_d0 = pins.Y2_GPIO_NUM;
   cameraConfig.pin_d1 = pins.Y3_GPIO_NUM;
   cameraConfig.pin_d2 = pins.Y4_GPIO_NUM;
@@ -50,13 +54,21 @@ QRCodeReaderSetupErr ESP32QRCodeReader::setup()
   cameraConfig.pin_sscb_scl = pins.SIOC_GPIO_NUM;
   cameraConfig.pin_pwdn = pins.PWDN_GPIO_NUM;
   cameraConfig.pin_reset = pins.RESET_GPIO_NUM;
+  cameraConfig.ledc_channel = LEDC_CHANNEL_0;
+  cameraConfig.ledc_timer = LEDC_TIMER_0;
   cameraConfig.xclk_freq_hz = 10000000;
   cameraConfig.pixel_format = PIXFORMAT_GRAYSCALE;
 
-  //cameraConfig.frame_size = FRAMESIZE_VGA;
   cameraConfig.frame_size = frameSize;
   cameraConfig.jpeg_quality = 15;
   cameraConfig.fb_count = 1;
+
+  if (customConfig != nullptr)
+  {
+    //  Overwrite with custom config settings if provided 
+    cameraConfig = *customConfig;
+  }
+
 
 #if defined(CAMERA_MODEL_ESP_EYE)
   pinMode(13, INPUT_PULLUP);
