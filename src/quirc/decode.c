@@ -15,7 +15,8 @@
  */
 
 #include "quirc_internal.h"
-
+#include <stdlib.h>
+#define ps_malloc malloc
 #include <string.h>
 #include <stdlib.h>
 
